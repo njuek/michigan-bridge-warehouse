@@ -1,0 +1,2 @@
+# Raw source files are kept byte-for-byte: fixed-width parsing depends on exact positions.
+data/raw/** -text
