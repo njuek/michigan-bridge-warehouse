@@ -1,0 +1,34 @@
+name: michigan_bridge_warehouse
+version: "1.0.0"
+config-version: 2
+profile: michigan_bridge_warehouse
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Plausible statewide bridge count per NBI year. A parsing error (e.g. wrong fixed-width
+  # positions) silently drops bridges, so the count is guarded by a test.
+  min_bridges_per_year: 10500
+  max_bridges_per_year: 12000
+
+models:
+  michigan_bridge_warehouse:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  michigan_bridge_warehouse:
+    +schema: reference

@@ -1,0 +1,24 @@
+design_code,design_name
+00,Other
+01,Slab
+02,Stringer/multi-beam or girder
+03,Girder and floorbeam system
+04,Tee beam
+05,Box beam or girders - multiple
+06,Box beam or girders - single or spread
+07,Frame (except frame culverts)
+08,Orthotropic
+09,Truss - deck
+10,Truss - thru
+11,Arch - deck
+12,Arch - thru
+13,Suspension
+14,Stayed girder
+15,Movable - lift
+16,Movable - bascule
+17,Movable - swing
+18,Tunnel
+19,Culvert (includes frame culverts)
+20,Mixed types
+21,Segmental box girder
+22,Channel beam

@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: dim_county
+    description: One row per Michigan county (83). Attributes from the most recent SVI release.
+    columns:
+      - name: county_fips
+        description: 5-digit county FIPS code (26xxx).
+        data_tests: [unique, not_null]
+      - name: county_name
+        data_tests: [not_null]
+
+  - name: dim_bridge
+    description: >
+      One row per bridge that appears in any loaded NBI year. Type 1: attributes reflect the
+      bridge's most recent record; coordinates are the most recent valid pair.
+    columns:
+      - name: structure_number
+        description: NBI Item 8, the bridge's identifier within the state.
+        data_tests: [unique, not_null]
+      - name: county_fips
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_county'), field: county_fips}}
+      - name: owner_group
+        data_tests:
+          - accepted_values: {arguments: {values: ['State', 'Local', 'Federal', 'Private', 'Tribal', 'Unknown']}}
+      - name: latitude
+        data_tests:
+          - value_between: {arguments: {min_value: 41.6, max_value: 48.4}}
+      - name: longitude
+        data_tests:
+          - value_between: {arguments: {min_value: -90.5, max_value: -82.1}}
+      - name: has_valid_coordinates
+        description: False when no loaded year has coordinates inside Michigan's bounding box.
+
+  - name: fct_bridge_inspection
+    description: Grain = one bridge in one NBI year. Condition ratings, derived condition class, traffic and size measures.
+    columns:
+      - name: bridge_inspection_id
+        description: structure_number-nbi_year
+        data_tests: [unique, not_null]
+      - name: structure_number
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_bridge'), field: structure_number}}
+      - name: county_fips
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_county'), field: county_fips}}
+      - name: nbi_year
+        data_tests: [not_null]
+      - name: deck_rating
+        data_tests: [{value_between: {arguments: {min_value: 0, max_value: 9}}}]
+      - name: superstructure_rating
+        data_tests: [{value_between: {arguments: {min_value: 0, max_value: 9}}}]
+      - name: substructure_rating
+        data_tests: [{value_between: {arguments: {min_value: 0, max_value: 9}}}]
+      - name: culvert_rating
+        data_tests: [{value_between: {arguments: {min_value: 0, max_value: 9}}}]
+      - name: lowest_rating
+        description: Lowest of deck, superstructure and substructure ratings (culvert rating for culverts).
+        data_tests:
+          - not_null:
+              config:
+                severity: warn   # a handful of 2014-2018 records have no component ratings
+      - name: condition_class
+        description: FHWA Good (lowest rating >= 7) / Fair (5-6) / Poor (<= 4).
+        data_tests:
+          - accepted_values: {arguments: {values: ['Good', 'Fair', 'Poor']}}
+      - name: truck_pct
+        data_tests: [{value_between: {arguments: {min_value: 0, max_value: 100}}}]
+
+  - name: fct_county_svi
+    description: Grain = one county in one SVI release. National percentile ranks, 0 = least vulnerable.
+    columns:
+      - name: county_svi_id
+        data_tests: [unique, not_null]
+      - name: county_fips
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_county'), field: county_fips}}
+
+  - name: mart_county_condition
+    description: >
+      Reporting mart (one row per county per NBI year) for dashboards: share of bridges in
+      poor condition by count and by deck area, newly poor bridges, daily crossings on poor
+      bridges, and that year's SVI.
+    columns:
+      - name: county_year_id
+        data_tests: [unique, not_null]
+      - name: pct_poor_by_count
+        data_tests: [{value_between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: pct_poor_by_deck_area
+        data_tests: [{value_between: {arguments: {min_value: 0, max_value: 1}}}]

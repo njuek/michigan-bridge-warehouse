@@ -1,0 +1,11 @@
+# DuckDB warehouse is rebuilt from data/raw by `scripts/extract_load.py` + `dbt build`
+*.duckdb
+*.duckdb.wal
+target/
+dbt_packages/
+logs/
+.user.yml
+__pycache__/
+.venv/
+venv/
+.env

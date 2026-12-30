@@ -1,0 +1,26 @@
+version: 2
+
+seeds:
+  - name: nbi_owner_codes
+    description: FHWA NBI Item 22 (Owner) code list, grouped into State / Local / Federal / Private / Tribal.
+    config:
+      column_types: {owner_code: varchar}
+    columns:
+      - name: owner_code
+        data_tests: [unique, not_null]
+
+  - name: nbi_structure_material_codes
+    description: FHWA NBI Item 43A (Kind of material and/or design) code list.
+    config:
+      column_types: {material_code: varchar}
+    columns:
+      - name: material_code
+        data_tests: [unique, not_null]
+
+  - name: nbi_structure_design_codes
+    description: FHWA NBI Item 43B (Type of design and/or construction) code list.
+    config:
+      column_types: {design_code: varchar}
+    columns:
+      - name: design_code
+        data_tests: [unique, not_null]

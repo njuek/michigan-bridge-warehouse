@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: int_nbi__inspections_unioned
+    description: >
+      Both NBI formats unioned (one row per bridge per year) with derived fields: lowest rating,
+      FHWA Good/Fair/Poor class, deck area, age, scour-critical flag, coordinate validity, and
+      the previous cycle's rating via a window function.

@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Untransformed files landed by `scripts/extract_load.py`. Every column is VARCHAR.
+    schema: raw
+    tables:
+      - name: nbi_fixed_width
+        description: >
+          FHWA National Bridge Inventory records for Michigan in the fixed-width format
+          (2014, 2016, 2018). One 432-character line per bridge; fields are parsed by
+          byte position in `stg_nbi__fixed_width`.
+        columns:
+          - name: nbi_year
+            data_tests: [not_null]
+          - name: record
+            data_tests: [not_null]
+      - name: nbi_delimited
+        description: >
+          FHWA National Bridge Inventory records for Michigan in the delimited format
+          (2020 onward). Text fields keep their single quotes; they are stripped in staging.
+        columns:
+          - name: nbi_year
+            data_tests: [not_null]
+      - name: svi_county
+        description: >
+          CDC/ATSDR Social Vulnerability Index, county level, Michigan rows only.
+          Percentile ranks (RPL_*) are national: 0 = least vulnerable, 1 = most vulnerable; -999 = missing.
+        columns:
+          - name: svi_year
+            data_tests: [not_null]

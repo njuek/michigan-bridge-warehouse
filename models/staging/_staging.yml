@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: stg_nbi__fixed_width
+    description: 2014-2018 fixed-width NBI records parsed by byte position into typed columns.
+    columns:
+      - name: structure_number
+        data_tests: [not_null]
+  - name: stg_nbi__delimited
+    description: 2020+ delimited NBI records, cleaned to the same columns and types as stg_nbi__fixed_width.
+    columns:
+      - name: structure_number
+        data_tests: [not_null]
+  - name: stg_svi__county
+    description: CDC/ATSDR county SVI for Michigan, harmonised across releases; -999 mapped to null.
+    columns:
+      - name: svi_overall_pctl
+        data_tests:
+          - value_between: {arguments: {min_value: 0, max_value: 1}}
